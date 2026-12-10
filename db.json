@@ -1,0 +1,18 @@
+
+{
+  "items": [
+    {
+      "id": "1",
+      "type": "Kayıp",
+      "name": "Örnek eşya ilanı",
+      "category": "Elektronik",
+      "color": "Siyah",
+      "location": "Kütüphane",
+      "description": "Test amacıyla oluşturulmuş örnek ilan.",
+      "university": "Bartın Üniversitesi",
+      "date": "2026-12-10",
+      "image": ""
+    }
+  ]
+}
+
