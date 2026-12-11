@@ -67,9 +67,10 @@ useEffect(() => {
   const handleAddItem = async (newItem) => {
   try {
     const itemWithUniversity = {
-      ...newItem,
-      university: selectedUniversity
-    };
+  ...newItem,
+  university: selectedUniversity,
+  ownerEmail: currentUser?.email || null
+};
 
     const response = await fetch('http://localhost:3001/items', {
       method: 'POST',
@@ -195,12 +196,16 @@ if (showProfile && currentUser) {
   return (
     <ProfilePage
       user={currentUser}
+      items={items}
       onBack={() => setShowProfile(false)}
       onSave={handleUpdateProfile}
+      onUpdateProfile={handleUpdateProfile}
+      onDeleteItem={handleDeleteItem}
       onLogout={handleLogout}
     />
   );
 }
+  
 if (showAuth) {
   return (
     <AuthPage
@@ -243,12 +248,21 @@ if (showAuth) {
     </button>
   </div>
 ) : (
+  <div className="nav-user-actions">
+  <button
+    className="nav-profile-button"
+    onClick={() => setShowProfile(true)}
+  >
+    Profilim
+  </button>
+
   <button
     className="nav-action"
     onClick={() => setShowAuth(true)}
   >
     Giriş Yap / Kayıt Ol →
   </button>
+</div>
 )}
         </div>
       </nav>
@@ -426,47 +440,94 @@ if (showAuth) {
           </section>
         </>
       ) : (
-        /* ÜNİVERSİTE İÇİ UYGULAMA */
-        <main className="container py-5">
-          <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-5">
-            <div>
-              <span className="section-eyebrow">KAMPÜSÜN</span>
-              <h1 className="fw-bold">Hoş geldin!</h1>
-              <p className="text-secondary mb-0">
-                {selectedUniversity} kayıp ve bulunan eşya platformu.
-              </p>
-            </div>
+        
+<main className="campus-page">
 
-            <button
-              className="btn btn-outline-primary"
-              onClick={() => {
-                setSelectedUniversity('');
-                setUniversity('');
-              }}
-            >
-              Üniversite Değiştir
-            </button>
-          </div>
+  <section className="campus-welcome">
+    <div className="campus-welcome-content">
+      <span className="campus-eyebrow">
+        KAMPÜSÜNDE NELER OLUYOR?
+      </span>
 
-          <div className="row g-4">
-            <div className="col-lg-5">
-              <ItemForm onAddItem={handleAddItem} />
-            </div>
+      <h1>
+        Merhaba, kampüs! <span>👋</span>
+      </h1>
 
-            <div className="col-lg-7">
-  {loading ? (
-    <p>İlanlar yükleniyor...</p>
-  ) : dataError ? (
-    <p className="text-danger">{dataError}</p>
-  ) : (
-    <ItemList
-      items={universityItems}
-      onDelete={handleDeleteItem}
-    />
-  )}
-</div>
-          </div>
-        </main>
+      <p>
+        {selectedUniversity} için kayıp ve bulunan eşya platformuna hoş geldin.
+      </p>
+
+      <div className="campus-info">
+        <span className="campus-info-dot"></span>
+        {selectedUniversity}
+      </div>
+    </div>
+
+    <button
+      className="campus-change-button"
+      onClick={() => {
+        setSelectedUniversity('');
+        setUniversity('');
+      }}
+    >
+      ← Üniversite değiştir
+    </button>
+  </section>
+
+  <section className="campus-stats">
+    <div className="campus-stat-card">
+      <span className="campus-stat-icon">📋</span>
+      <div>
+        <strong>{universityItems.length}</strong>
+        <span>Toplam ilan</span>
+      </div>
+    </div>
+
+    <div className="campus-stat-card">
+      <span className="campus-stat-icon">🔎</span>
+      <div>
+        <strong>
+          {universityItems.filter(item => item.type === 'Kayıp').length}
+        </strong>
+        <span>Kayıp eşya</span>
+      </div>
+    </div>
+
+    <div className="campus-stat-card">
+      <span className="campus-stat-icon">✓</span>
+      <div>
+        <strong>
+          {universityItems.filter(item => item.type === 'Bulunan').length}
+        </strong>
+        <span>Bulunan eşya</span>
+      </div>
+    </div>
+  </section>
+
+  <section className="campus-workspace">
+    <div className="campus-form-column">
+      <ItemForm onAddItem={handleAddItem} />
+    </div>
+
+    <div className="campus-list-column">
+      {loading ? (
+        <div className="campus-message">
+          İlanlar yükleniyor...
+        </div>
+      ) : dataError ? (
+        <div className="campus-message error">
+          {dataError}
+        </div>
+      ) : (
+        <ItemList
+          items={universityItems}
+          onDelete={handleDeleteItem}
+        />
+      )}
+    </div>
+  </section>
+
+</main>
       )}
 
       {/* ALT MENÜ */}

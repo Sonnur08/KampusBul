@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 
 function ItemForm({ onAddItem }) {
@@ -10,6 +9,7 @@ function ItemForm({ onAddItem }) {
   const [description, setDescription] = useState('');
   const [image, setImage] = useState('');
   const [error, setError] = useState('');
+  const [fileName, setFileName] = useState('');
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -17,14 +17,12 @@ function ItemForm({ onAddItem }) {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setError('Lütfen bir fotoğraf dosyası seç.');
-      e.target.value = '';
+      setError('Lütfen geçerli bir fotoğraf seç.');
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      setError('Fotoğraf boyutu en fazla 2 MB olabilir.');
-      e.target.value = '';
+      setError('Fotoğraf boyutu 2 MB sınırını aşamaz.');
       return;
     }
 
@@ -32,6 +30,7 @@ function ItemForm({ onAddItem }) {
 
     reader.onloadend = () => {
       setImage(reader.result);
+      setFileName(file.name);
       setError('');
     };
 
@@ -41,8 +40,13 @@ function ItemForm({ onAddItem }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    if (!name || !category || !color || !location || !description) {
+      setError('Lütfen tüm alanları doldur.');
+      return;
+    }
+
     if (!image) {
-      setError('Lütfen eşyanın fotoğrafını yükle.');
+      setError('Lütfen eşyanın fotoğrafını ekle.');
       return;
     }
 
@@ -60,133 +64,156 @@ function ItemForm({ onAddItem }) {
 
     onAddItem(newItem);
 
+    setType('Kayıp');
     setName('');
     setCategory('');
     setColor('');
     setLocation('');
     setDescription('');
     setImage('');
+    setFileName('');
     setError('');
 
     e.target.reset();
   };
 
   return (
-    <div className="card border-0 shadow-sm rounded-4 p-4">
+    <div className="item-form-card">
 
-      <h3 className="fw-bold mb-3">İlan Oluştur</h3>
+      <div className="item-form-heading">
+        <span className="item-form-eyebrow">KAMPÜSÜNE KATKI SAĞLA</span>
+        <h2>İlan oluştur</h2>
+        <p>Kaybettiğin veya bulduğun eşyayı kampüsünle paylaş.</p>
+      </div>
 
       <form onSubmit={handleSubmit}>
 
-        <label className="form-label">İlan Türü</label>
-        <select
-          className="form-select mb-3"
-          value={type}
-          onChange={(e) => setType(e.target.value)}
-        >
-          <option value="Kayıp">Eşyamı Kaybettim</option>
-          <option value="Bulundu">Eşya Buldum</option>
-        </select>
+        <div className="item-type-selection">
+          <button
+            type="button"
+            className={type === 'Kayıp' ? 'type-option active lost' : 'type-option'}
+            onClick={() => setType('Kayıp')}
+          >
+            <span>⌕</span>
+            Kayıp eşya
+          </button>
 
-        <label className="form-label">Eşya Adı</label>
-        <input
-          className="form-control mb-3"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Örn: Siyah kulaklık"
-          required
-        />
+          <button
+            type="button"
+            className={type === 'Bulunan' ? 'type-option active found' : 'type-option'}
+            onClick={() => setType('Bulunan')}
+          >
+            <span>✓</span>
+            Bulunan eşya
+          </button>
+        </div>
 
-        <label className="form-label">Kategori</label>
-        <select
-          className="form-select mb-3"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          required
-        >
-          <option value="">Kategori seçiniz</option>
-          <option value="Elektronik">Elektronik</option>
-          <option value="Kırtasiye">Kırtasiye</option>
-          <option value="Çanta">Çanta</option>
-          <option value="Giyim">Giyim</option>
-          <option value="Diğer">Diğer</option>
-        </select>
+        <div className="item-form-field">
+          <label>Eşyanın adı</label>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Örn. Siyah sırt çantası"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
 
-        <label className="form-label">Renk</label>
-        <input
-          className="form-control mb-3"
-          value={color}
-          onChange={(e) => setColor(e.target.value)}
-          placeholder="Örn: Siyah"
-          required
-        />
+        <div className="item-form-field">
+          <label>Kategori</label>
+          <select
+            className="form-select"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value="">Kategori seç</option>
+            <option value="Elektronik">Elektronik</option>
+            <option value="Çanta">Çanta</option>
+            <option value="Kırtasiye">Kırtasiye</option>
+            <option value="Giyim">Giyim</option>
+            <option value="Aksesuar">Aksesuar</option>
+            <option value="Anahtar">Anahtar</option>
+            <option value="Diğer">Diğer</option>
+          </select>
+        </div>
 
-        <label className="form-label">Konum</label>
-        <input
-          className="form-control mb-3"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          placeholder="Örn: Kütüphane"
-          required
-        />
+        <div className="item-form-row">
 
-        <label className="form-label">Açıklama</label>
-        <textarea
-          className="form-control mb-3"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Eşya hakkında detaylar..."
-          rows="3"
-        />
+          <div className="item-form-field">
+            <label>Rengi</label>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Örn. Siyah"
+              value={color}
+              onChange={(e) => setColor(e.target.value)}
+            />
+          </div>
 
-        <label className="form-label fw-semibold">
-          Eşyanın Fotoğrafı
-        </label>
+          <div className="item-form-field">
+            <label>Bulunduğu / Kaybolduğu yer</label>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Örn. Kütüphane"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </div>
 
-        <input
-          type="file"
-          className="form-control mb-2"
-          accept="image/*"
-          onChange={handleImageChange}
-        />
+        </div>
 
-        <small className="text-secondary">
-          JPG, PNG veya diğer görsel formatları. En fazla 2 MB.
-        </small>
+        <div className="item-form-field">
+          <label>Açıklama</label>
+          <textarea
+            className="form-control"
+            rows="3"
+            placeholder="Eşya hakkında biraz daha bilgi ver..."
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </div>
 
-        {image && (
-          <div className="mt-3">
-            <img
-              src={image}
-              alt="Eşya ön izlemesi"
-              className="img-fluid rounded-3"
-              style={{
-                width: '100%',
-                height: '200px',
-                objectFit: 'contain',
-                backgroundColor: '#F7F6F2'
-              }}
+        <div className="item-form-field">
+          <label>Fotoğraf ekle</label>
+
+          <label className="image-upload-area">
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={handleImageChange}
             />
 
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-danger mt-2"
-              onClick={() => setImage('')}
-            >
-              Fotoğrafı Kaldır
-            </button>
-          </div>
-        )}
+            {image ? (
+              <div className="image-preview">
+                <img src={image} alt="Eşya önizlemesi" />
+                <span>{fileName}</span>
+                <small>Değiştirmek için tıkla</small>
+              </div>
+            ) : (
+              <div className="image-upload-content">
+                <span className="upload-icon">＋</span>
+                <strong>Fotoğrafını buraya ekle</strong>
+                <small>JPG veya PNG · En fazla 2 MB</small>
+              </div>
+            )}
+          </label>
+        </div>
 
         {error && (
-          <div className="alert alert-danger mt-3">
+          <div className="item-form-error">
             {error}
           </div>
         )}
 
-        <button type="submit" className="btn btn-primary w-100 mt-3">
-          İlanı Yayınla
+        <button type="submit" className="item-submit-button">
+          İlanı paylaş <span>→</span>
         </button>
+
+        <p className="item-form-note">
+          Paylaşım yapmadan önce verdiğin bilgileri kontrol et.
+        </p>
 
       </form>
     </div>

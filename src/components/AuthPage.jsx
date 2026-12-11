@@ -1,7 +1,6 @@
-
 import { useState } from 'react';
 
-function AuthPage({ onLogin, onRegister, onBack }) {
+function AuthPage({ onBack, onLogin, onRegister }) {
   const [mode, setMode] = useState('login');
 
   const [name, setName] = useState('');
@@ -26,14 +25,14 @@ function AuthPage({ onLogin, onRegister, onBack }) {
       }
 
       if (password.length < 8) {
-        setError('Şifren en az 8 karakter olmalıdır.');
+        setError('Şifren en az 8 karakter olmalı.');
         return;
       }
     }
 
-    try {
-      setLoading(true);
+    setLoading(true);
 
+    try {
       if (mode === 'login') {
         await onLogin({ email, password });
       } else {
@@ -43,11 +42,11 @@ function AuthPage({ onLogin, onRegister, onBack }) {
           email,
           university,
           department,
-          password,
+          password
         });
       }
     } catch (err) {
-      setError(err.message || 'Bir hata oluştu. Tekrar dene.');
+      setError(err.message || 'Bir sorun oluştu.');
     } finally {
       setLoading(false);
     }
@@ -55,16 +54,31 @@ function AuthPage({ onLogin, onRegister, onBack }) {
 
   return (
     <div className="auth-page">
+
       <div className="auth-container">
 
-        <button className="auth-back" onClick={onBack} type="button">
+        <button className="auth-back" onClick={onBack}>
           ← Ana sayfaya dön
         </button>
 
+        <div className="auth-brand">
+          <span className="auth-brand-icon">⌕</span>
+          Kampüs<span>Bul</span>
+        </div>
+
         <div className="auth-header">
-          <h1>KampüsBul</h1>
+          <span className="auth-eyebrow">KAMPÜSÜNÜN BULUŞMA NOKTASI</span>
+
+          <h1>
+            {mode === 'login'
+              ? 'Tekrar hoş geldin!'
+              : 'Aramıza hoş geldin!'}
+          </h1>
+
           <p>
-            Kampüsünde kaybolan eşyaların izini birlikte sürelim.
+            {mode === 'login'
+              ? 'Hesabına giriş yap ve kampüsündeki ilanları keşfet.'
+              : 'Hemen hesabını oluştur, kampüsüne katıl.'}
           </p>
         </div>
 
@@ -88,43 +102,45 @@ function AuthPage({ onLogin, onRegister, onBack }) {
               setError('');
             }}
           >
-            Hesap Oluştur
+            Kayıt Ol
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="auth-form">
+        <form className="auth-form" onSubmit={handleSubmit}>
 
           {mode === 'register' && (
             <>
-              <div className="auth-field">
-                <label>Adın</label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Adını gir"
-                  required
-                />
-              </div>
+              <div className="auth-input-row">
+                <div className="auth-field">
+                  <label>Adın</label>
+                  <input
+                    type="text"
+                    placeholder="Adın"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
 
-              <div className="auth-field">
-                <label>Soyadın</label>
-                <input
-                  type="text"
-                  value={surname}
-                  onChange={(e) => setSurname(e.target.value)}
-                  placeholder="Soyadını gir"
-                  required
-                />
+                <div className="auth-field">
+                  <label>Soyadın</label>
+                  <input
+                    type="text"
+                    placeholder="Soyadın"
+                    value={surname}
+                    onChange={(e) => setSurname(e.target.value)}
+                    required
+                  />
+                </div>
               </div>
 
               <div className="auth-field">
                 <label>Üniversiten</label>
                 <input
                   type="text"
+                  placeholder="Üniversitenin adı"
                   value={university}
                   onChange={(e) => setUniversity(e.target.value)}
-                  placeholder="Üniversitenin adını gir"
                   required
                 />
               </div>
@@ -133,9 +149,9 @@ function AuthPage({ onLogin, onRegister, onBack }) {
                 <label>Bölümün</label>
                 <input
                   type="text"
+                  placeholder="Örn. Yönetim Bilişim Sistemleri"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  placeholder="Bölümünü gir"
                   required
                 />
               </div>
@@ -143,12 +159,12 @@ function AuthPage({ onLogin, onRegister, onBack }) {
           )}
 
           <div className="auth-field">
-            <label>E-posta</label>
+            <label>E-posta adresi</label>
             <input
               type="email"
+              placeholder="ornek@universite.edu.tr"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="ornek@mail.com"
               required
             />
           </div>
@@ -157,28 +173,31 @@ function AuthPage({ onLogin, onRegister, onBack }) {
             <label>Şifre</label>
             <input
               type="password"
+              placeholder="Şifreni gir"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Şifreni gir"
-              minLength={8}
               required
             />
           </div>
 
           {mode === 'register' && (
             <div className="auth-field">
-              <label>Şifre Tekrar</label>
+              <label>Şifre tekrar</label>
               <input
                 type="password"
+                placeholder="Şifreni tekrar gir"
                 value={passwordAgain}
                 onChange={(e) => setPasswordAgain(e.target.value)}
-                placeholder="Şifreni tekrar gir"
                 required
               />
             </div>
           )}
 
-          {error && <p className="auth-error">{error}</p>}
+          {error && (
+            <div className="auth-error">
+              {error}
+            </div>
+          )}
 
           <button
             type="submit"
@@ -188,13 +207,19 @@ function AuthPage({ onLogin, onRegister, onBack }) {
             {loading
               ? 'Lütfen bekle...'
               : mode === 'login'
-                ? 'Giriş Yap'
-                : 'Hesap Oluştur'}
+                ? 'Giriş Yap →'
+                : 'Hesabımı Oluştur →'}
           </button>
 
         </form>
 
+        <div className="auth-footer">
+          <span>⌕</span>
+          Kampüsünde kaybolanların yeniden buluştuğu yer.
+        </div>
+
       </div>
+
     </div>
   );
 }

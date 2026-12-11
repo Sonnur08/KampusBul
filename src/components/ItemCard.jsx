@@ -1,49 +1,54 @@
-
 function ItemCard({ item, onDelete }) {
   return (
-    <div className="card border-0 shadow-sm rounded-4 h-100">
+    <div className="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+
+      {item.image && (
+        <div className="item-image-wrapper">
+          <img
+            src={item.image}
+            alt={item.name}
+            className="item-card-image"
+          />
+        </div>
+      )}
 
       <div className="card-body p-4">
 
-        <div className="d-flex justify-content-between mb-3">
-          <span className={`badge ${
-            item.type === 'Kayıp'
-              ? 'bg-danger-subtle text-danger'
-              : 'bg-success-subtle text-success'
-          }`}>
-            {item.type}
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <span
+            className={`badge rounded-pill px-3 py-2 ${
+              item.type === "Kayıp"
+                ? "bg-danger-subtle text-danger"
+                : "bg-success-subtle text-success"
+            }`}
+          >
+            {item.type === "Kayıp" ? "Kayıp eşya" : "Bulunan eşya"}
           </span>
 
-          <span className="text-secondary small">
+          <small className="text-secondary">
             {item.date}
-          </span>
+          </small>
         </div>
-           {item.image && (
-            <img
-              src={item.image}
-              alt={item.name}
-              className="img-fluid rounded-3 mb-3"
-              style={{
-                width: '100%',
-                  height: '180px',
-                  objectFit: 'cover'
-              }}/>
-)}
-        <h5 className="fw-bold">{item.name}</h5>
 
-        <p className="text-secondary mb-2">
-          Kategori: {item.category}
-        </p>
+        <h5 className="fw-bold mb-3">
+          {item.name}
+        </h5>
 
-        <p className="text-secondary mb-2">
-          Renk: {item.color}
-        </p>
+        <div className="item-details">
+          <p>
+            <span>📂</span> {item.category}
+          </p>
 
-        <p className="text-secondary mb-2">
-          <i className="bi bi-geo-alt"></i> {item.location}
-        </p>
+          <p>
+            <span>🎨</span> {item.color}
+          </p>
 
-        <p className="text-secondary small">
+          <p>
+            <span>📍</span> {item.location}
+          </p>
+        </div>
+
+        <p className="text-secondary small mt-3">
           {item.description}
         </p>
 
